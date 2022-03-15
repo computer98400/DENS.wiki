@@ -12,18 +12,44 @@
 # Dockerfile
 
 ```
-# openjdk8을 기반 이미지로 설정
-FROM openjdk:8-jdk-alpine
+# adoptopenjdk/openjdk11 이미지를 기본으로 사용
+FROM adoptopenjdk/openjdk11
 
-# 호스트의 volume 설정
-VOLUME /tmp
+# jar 파일이 복사되고, dockker image를 구성하면서 명령어가 실행될 디렉토리 설정
+ENV APP_HOME=/usr/app/
 
-# build시 사용되는 변수 설정
-ARG JAR_FILE=*.jar
+# 해당 디렉토리에서 작업을 시작하겠다는 구문
+WORKDIR $APP_HOME
 
-# 컨테이너에 파일 복사
-COPY ${JAR_FILE} app.jar
+# jar 파일 복사
+COPY build/libs/*.jar application.jar
 
-# 실행 명령 정의
-ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/.urandom", "-jar", "/app.jar"]
+# 어플리케이션 포트
+EXPOSE 8080
+
+CMD ["java", "-jar", "application.jar"]
+```
+
+# docker image 생성 명령어 
+```
+# build 명령어
+./gradlew clean build --console plain
+
+# dockerfile을 읽고 docker image 만들기
+docker build -t bootdocker:test1
+
+# docker image 확인
+docker images
+
+# docker image 레이어 정보 확인
+docker history bootdocker:test1
+
+# docker image 바탕으로 컨테이너 실행
+docker run -d --name bootdocker -p 8080:8080 bootdocker:test1
+
+# 해당 컨테이너 잘 실행되고 있는지 확인
+docker ps
+
+# 컨테이너 로그 확인
+docker logs -f bootdocker
 ```
